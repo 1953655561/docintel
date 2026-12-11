@@ -1,0 +1,9 @@
+# 核心功能只依赖标准库；以下为 API 层与测试所需
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pytest>=8
+httpx>=0.27
+
+# 可选：解析 PDF / Excel 样例文档
+# pypdf>=4.0
+# openpyxl>=3.1

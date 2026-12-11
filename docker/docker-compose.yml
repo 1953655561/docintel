@@ -1,0 +1,18 @@
+services:
+  docintel:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: docintel:0.1.0
+    ports:
+      - "8000:8000"
+    environment:
+      DOCINTEL_LLM_PROVIDER: mock
+      DOCINTEL_DB: /app/data/out/docintel.db
+    volumes:
+      - ../data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

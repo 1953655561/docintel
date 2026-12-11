@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[api,dev]"
+
+      - name: 单元测试
+        run: pytest -q
+
+      - name: 入库样例数据
+        run: python -m docintel ingest
+
+      - name: 检索质量门禁（recall@3 ≥ 80%）
+        run: python scripts/eval_retrieval.py --reuse --gate 0.8
+
+      - name: 上传质量报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports-py${{ matrix.python-version }}
+          path: |
+            data/out/ingest_report.json
+            data/out/eval_report.json
+          if-no-files-found: ignore
